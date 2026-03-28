@@ -1,0 +1,6 @@
+@FlashBank.TransactionService_HostAddress = http://localhost:5285
+
+GET {{FlashBank.TransactionService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

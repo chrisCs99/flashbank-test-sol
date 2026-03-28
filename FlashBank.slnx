@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FlashBank.AccountService/FlashBank.AccountService.csproj" />
+    <Project Path="src/FlashBank.Shared.Contracts/FlashBank.Shared.Contracts.csproj" />
+    <Project Path="src/FlashBank.TransactionService/FlashBank.TransactionService.csproj" />
+  </Folder>
+</Solution>

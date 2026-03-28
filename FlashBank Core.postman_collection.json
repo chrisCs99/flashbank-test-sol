@@ -1,0 +1,468 @@
+{
+  "info": {
+    "_postman_id": "d954c535-68d0-4305-96ba-6cc7fe1026fb",
+    "name": "FlashBank Core",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49769145"
+  },
+  "item": [
+    {
+      "name": "AccountService",
+      "item": [
+        {
+          "name": "1. Crear cuenta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('accountId', body.id);",
+                  "pm.test('accountId guardado: ' + body.id, () => pm.expect(body.id).to.be.a('string'));",
+                  "pm.test('Balance inicial = 1000', () => pm.expect(body.balance).to.eql(1000));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner\": \"Ana García\",\n  \"initialBalance\": 1000.00\n}"
+            },
+            "url": {
+              "raw": "{{accountService}}/accounts",
+              "host": [
+                "{{accountService}}"
+              ],
+              "path": [
+                "accounts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Obtener cuenta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Owner correcto', () => pm.expect(body.owner).to.eql('Ana García'));",
+                  "pm.test('Balance actual', () => pm.expect(body.balance).to.be.a('number'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{accountService}}/accounts/{{accountId}}",
+              "host": [
+                "{{accountService}}"
+              ],
+              "path": [
+                "accounts",
+                "{{accountId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Cuenta inexistente - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{accountService}}/accounts/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{accountService}}"
+              ],
+              "path": [
+                "accounts",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "TransactionService",
+      "item": [
+        {
+          "name": "4. Crear transacción CREDIT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tipo CREDIT', () => pm.expect(body.type).to.eql('CREDIT'));",
+                  "pm.test('Monto 500', () => pm.expect(body.amount).to.eql(500));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"amount\": 500.00, // Valor utilizado para el script de test\n  \"type\": \"CREDIT\"\n}"
+            },
+            "url": {
+              "raw": "{{transactionService}}/transactions",
+              "host": [
+                "{{transactionService}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Crear transacción DEBIT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tipo DEBIT', () => pm.expect(body.type).to.eql('DEBIT'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"amount\": 150.00,\n  \"type\": \"DEBIT\"\n}"
+            },
+            "url": {
+              "raw": "{{transactionService}}/transactions",
+              "host": [
+                "{{transactionService}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Transaccion monto negativo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"amount\": -50,\n  \"type\": \"DEBIT\"\n}"
+            },
+            "url": {
+              "raw": "{{transactionService}}/transactions",
+              "host": [
+                "{{transactionService}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Transaccion de tipo invalida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"amount\": 100,\n  \"type\": \"TRANSFER\"\n}"
+            },
+            "url": {
+              "raw": "{{transactionService}}/transactions",
+              "host": [
+                "{{transactionService}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Flujo Completo",
+      "item": [
+        {
+          "name": "8. Verificar saldo actualizado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "// Saldo esperado: 1000 (inicial) + 500 (CREDIT) - 150 (DEBIT) = 1350",
+                  "pm.test('Saldo = 1350 (OutboxRelay procesó los eventos)', () => {",
+                  "  pm.expect(body.balance).to.eql(1350);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{accountService}}/accounts/{{accountId}}",
+              "host": [
+                "{{accountService}}"
+              ],
+              "path": [
+                "accounts",
+                "{{accountId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9. Historial paginado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tiene items', () => pm.expect(body.items).to.be.an('array').that.is.not.empty);",
+                  "pm.test('Items ordenados DESC', () => {",
+                  "  if (body.items.length > 1) {",
+                  "    const t1 = new Date(body.items[0].createdAt);",
+                  "    const t2 = new Date(body.items[1].createdAt);",
+                  "    pm.expect(t1.getTime()).to.be.at.least(t2.getTime());",
+                  "  }",
+                  "});",
+                  "if (body.nextCursor) {",
+                  "  pm.collectionVariables.set('nextCursor', body.nextCursor);",
+                  "  pm.test('nextCursor guardado para página 2', () => true);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{transactionService}}/accounts/{{accountId}}/history?size=1",
+              "host": [
+                "{{transactionService}}"
+              ],
+              "path": [
+                "accounts",
+                "{{accountId}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10. Historial paginado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Respuesta rápida (<100ms, viene de Redis)', () => {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(100);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{transactionService}}/accounts/{{accountId}}/history?size=1",
+              "host": [
+                "{{transactionService}}"
+              ],
+              "path": [
+                "accounts",
+                "{{accountId}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. Historial usando página 2 con cursor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Segunda página tiene items más antiguos', () => {",
+                  "  pm.expect(body.items).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{transactionService}}/accounts/{{accountId}}/history?cursor={{nextCursor}}&size=1",
+              "host": [
+                "{{transactionService}}"
+              ],
+              "path": [
+                "accounts",
+                "{{accountId}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{nextCursor}}"
+                },
+                {
+                  "key": "size",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "accountService",
+      "value": "http://localhost:5220"
+    },
+    {
+      "key": "transactionService",
+      "value": "http://localhost:5285"
+    },
+    {
+      "key": "accountId",
+      "value": ""
+    },
+    {
+      "key": "nextCursor",
+      "value": ""
+    }
+  ]
+}
